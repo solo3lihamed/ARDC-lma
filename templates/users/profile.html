@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - EduFunny{% endblock %}
+
+{% block content %}
+<style>
+    .profile-container {
+        display: grid;
+        grid-template-columns: 350px 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .profile-sidebar {
+        position: sticky;
+        top: 100px;
+        height: fit-content;
+    }
+
+    .profile-card {
+        background: #fff;
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        padding: 30px;
+        text-align: center;
+    }
+
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+        border: 4px solid #000;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        font-weight: bold;
+        margin: 0 auto 20px;
+        box-shadow: 4px 4px 0 #000;
+    }
+
+    .profile-name {
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin: 0 0 5px 0;
+        text-transform: uppercase;
+    }
+
+    .profile-username {
+        font-size: 1rem;
+        opacity: 0.7;
+        margin-bottom: 20px;
+    }
+
+    .profile-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .stat-box {
+        background: #f0f0f0;
+        border: 3px solid #000;
+        padding: 15px;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        margin: 0;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        opacity: 0.7;
+        margin-top: 5px;
+    }
+
+    .profile-main {
+        min-width: 0;
+    }
+
+    .section-header {
+        background: #000;
+        color: #fff;
+        padding: 20px;
+        border: var(--border-thick);
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+        text-transform: uppercase;
+    }
+
+    .form-card {
+        background: #fff;
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        padding: 30px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 3px solid #000;
+        background: #f0f0f0;
+        font-family: inherit;
+        font-size: 1rem;
+    }
+
+    .form-group input:focus {
+        background: #fff;
+        outline: none;
+        box-shadow: 4px 4px 0 #000;
+    }
+
+    .info-card {
+        background: var(--color-accent);
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .info-card h3 {
+        margin-top: 0;
+        font-size: 1.2rem;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 2px solid #000;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-weight: bold;
+        opacity: 0.7;
+    }
+
+    @media (max-width: 1024px) {
+        .profile-container {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-sidebar {
+            position: static;
+        }
+    }
+</style>
+
+<!-- Profile Container -->
+<div class="profile-container">
+    <!-- Sidebar -->
+    <div class="profile-sidebar">
+        <div class="profile-card">
+            <div class="profile-avatar">
+                {{ user.username|slice:":1"|upper }}
+            </div>
+            <h2 class="profile-name">
+                {% if user.get_full_name %}
+                {{ user.get_full_name }}
+                {% else %}
+                {{ user.username }}
+                {% endif %}
+            </h2>
+            <p class="profile-username">@{{ user.username }}</p>
+
+            <div class="profile-stats">
+                <div class="stat-box">
+                    <p class="stat-number">{{ enrolled_count }}</p>
+                    <p class="stat-label">Enrolled</p>
+                </div>
+                <div class="stat-box">
+                    <p class="stat-number">{{ pending_count }}</p>
+                    <p class="stat-label">Pending</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="profile-main">
+        <h2 class="section-header">⚙️ PROFILE SETTINGS</h2>
+
+        <!-- Edit Profile Form -->
+        <div class="form-card">
+            <h3 style="margin-top: 0; font-size: 1.5rem;">📝 Edit Profile</h3>
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+                    <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}"
+                        placeholder="Enter your first name">
+                </div>
+
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" id="last_name" name="last_name" value="{{ user.last_name }}"
+                        placeholder="Enter your last name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" value="{{ user.email }}"
+                        placeholder="your.email@example.com" required>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; font-size: 1.1rem;">
+                    💾 Save Changes
+                </button>
+            </form>
+        </div>
+
+        <!-- Account Info -->
+        <div class="info-card">
+            <h3>📋 Account Information</h3>
+
+            <div class="info-item">
+                <span class="info-label">Username:</span>
+                <span>{{ user.username }}</span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Member Since:</span>
+                <span>{{ user.date_joined|date:"M d, Y" }}</span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Account Type:</span>
+                <span>
+                    {% if user.is_teacher %}
+                    👨‍🏫 Teacher
+                    {% elif user.is_student %}
+                    👨‍🎓 Student
+                    {% else %}
+                    👤 User
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <a href="{% url 'dashboard' %}" class="btn" style="flex: 1; text-align: center; text-decoration: none;">
+                📊 Go to Dashboard
+            </a>
+            <a href="{% url 'course_list' %}" class="btn"
+                style="flex: 1; text-align: center; text-decoration: none; background: var(--color-accent);">
+                📚 Browse Courses
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

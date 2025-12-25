@@ -278,9 +278,9 @@
                 {% if user.is_authenticated %}
                 <a href="{% url 'dashboard' %}">📊 Dashboard</a>
                 <div class="user-menu">
-                    <div class="user-avatar" title="{{ user.username }}">
+                    <a href="{% url 'profile' %}" class="user-avatar" title="View Profile - {{ user.username }}" style="text-decoration: none;">
                         {{ user.username|slice:":1"|upper }}
-                    </div>
+                    </a>
                     <a href="{% url 'logout' %}" style="background: #000; color: #fff;">🚪 Logout</a>
                 </div>
                 {% else %}
@@ -288,20 +288,19 @@
                 <a href="{% url 'register' %}" style="background: var(--color-accent);">✨ Register</a>
                 {% endif %}
             </div>
-        </div>
     </nav>
 
     <div class="container mt-4">
         {% if messages %}
         <div class="messages">
             {% for message in messages %}
-            <div class="message">{{ message }}</div>
+            <div class="message">{{ message }}</a>
             {% endfor %}
-        </div>
+        </a>
         {% endif %}
 
         {% block content %}{% endblock %}
-    </div>
+    </a>
 
     <script>
         function toggleMobileMenu() {

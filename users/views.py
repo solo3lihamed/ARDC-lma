@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
-from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from .forms import RegisterForm
 from courses.models import EnrollmentRequest
 
@@ -9,22 +9,44 @@ def register(request):
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            return redirect('course_list')
+            messages.success(request, "Account created successfully! Please log in.")
+            return redirect('login')
     else:
         form = RegisterForm()
     return render(request, 'registration/register.html', {'form': form})
 
 @login_required
 def dashboard(request):
-    # Get user's enrollment requests
-    my_requests = EnrollmentRequest.objects.filter(student=request.user)
-    
     # Get enrolled courses (approved requests)
-    enrolled_courses = [req.course for req in my_requests if req.status == 'approved']
+    enrolled_courses = []
+    approved_requests = EnrollmentRequest.objects.filter(student=request.user, status='approved')
+    for req in approved_requests:
+        enrolled_courses.append(req.course)
     
-    context = {
-        'my_requests': my_requests,
+    # Get all requests
+    my_requests = EnrollmentRequest.objects.filter(student=request.user).order_by('-created_at')
+    
+    return render(request, 'users/dashboard.html', {
         'enrolled_courses': enrolled_courses,
-    }
-    return render(request, 'users/dashboard.html', context)
+        'my_requests': my_requests
+    })
+
+@login_required
+def profile(request):
+    if request.method == 'POST':
+        user = request.user
+        user.first_name = request.POST.get('first_name', '')
+        user.last_name = request.POST.get('last_name', '')
+        user.email = request.POST.get('email', '')
+        user.save()
+        messages.success(request, "Profile updated successfully!")
+        return redirect('profile')
+    
+    # Get user stats
+    enrolled_count = EnrollmentRequest.objects.filter(student=request.user, status='approved').count()
+    pending_count = EnrollmentRequest.objects.filter(student=request.user, status='pending').count()
+    
+    return render(request, 'users/profile.html', {
+        'enrolled_count': enrolled_count,
+        'pending_count': pending_count,
+    })
