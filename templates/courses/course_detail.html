@@ -3,76 +3,474 @@
 {% block title %}{{ course.title }} - EduFunny{% endblock %}
 
 {% block content %}
-<div style="background: #fff; border: 4px solid #000; padding: 20px; margin-bottom: 2rem; box-shadow: 8px 8px 0 #000;">
-    <h1 style="font-size: 3rem; margin-top: 0;">{{ course.title }}</h1>
-    <p style="font-size: 1.2rem;">By {{ course.teacher.username }}</p>
-    <p>{{ course.description }}</p>
+<style>
+    .course-hero {
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        padding: 40px;
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+    }
 
-    {% if is_enrolled %}
-    <div
-        style="background: var(--color-accent); padding: 10px; border: 2px solid #000; font-weight: bold; display: inline-block;">
-        YOU ARE ENROLLED! ENJOY LEARNING.
+    .course-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: repeating-linear-gradient(45deg,
+                transparent,
+                transparent 10px,
+                rgba(0, 0, 0, 0.03) 10px,
+                rgba(0, 0, 0, 0.03) 20px);
+        pointer-events: none;
+    }
+
+    .course-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .course-meta {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    .meta-badge {
+        background: #000;
+        color: #fff;
+        padding: 8px 16px;
+        border: 2px solid #000;
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+
+    .enrollment-section {
+        background: #fff;
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        padding: 30px;
+        margin-bottom: 30px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 15px 25px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        border: 3px solid #000;
+        margin-bottom: 20px;
+    }
+
+    .status-enrolled {
+        background: var(--color-accent);
+        color: #000;
+    }
+
+    .status-pending {
+        background: var(--color-secondary);
+        color: #000;
+    }
+
+    .status-rejected {
+        background: #ff4444;
+        color: #fff;
+    }
+
+    .enroll-cta {
+        text-align: center;
+        padding: 20px;
+    }
+
+    .enroll-btn {
+        display: inline-block;
+        background: var(--color-primary);
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        color: #000;
+        padding: 20px 40px;
+        font-weight: bold;
+        font-size: 1.3rem;
+        text-decoration: none;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .enroll-btn:hover {
+        transform: translate(-3px, -3px);
+        box-shadow: 10px 10px 0 #000;
+    }
+
+    .enroll-btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0 #000;
+    }
+
+    .enroll-form {
+        background: var(--color-primary);
+        border: 3px solid #000;
+        padding: 25px;
+        margin-top: 20px;
+        display: none;
+        animation: slideDown 0.3s ease-out;
+    }
+
+    .enroll-form.show {
+        display: block;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .enroll-form h3 {
+        margin-top: 0;
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+
+    .close-form-btn {
+        background: #000;
+        color: #fff;
+        border: 2px solid #000;
+        padding: 8px 16px;
+        cursor: pointer;
+        font-weight: bold;
+        float: right;
+        margin-bottom: 10px;
+    }
+
+    .close-form-btn:hover {
+        background: #333;
+    }
+
+    .curriculum-section {
+        margin-top: 40px;
+    }
+
+    .section-header {
+        background: #000;
+        color: #fff;
+        padding: 20px;
+        border: var(--border-thick);
+        margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+        margin: 0;
+        font-size: 2.5rem;
+        text-transform: uppercase;
+    }
+
+    .module-card {
+        background: #fff;
+        border: var(--border-thick);
+        box-shadow: 6px 6px 0 #000;
+        margin-bottom: 20px;
+        overflow: hidden;
+        transition: all 0.2s;
+    }
+
+    .module-card:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 8px 8px 0 #000;
+    }
+
+    .module-header {
+        background: var(--color-secondary);
+        padding: 20px;
+        border-bottom: var(--border-thick);
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .module-header h3 {
+        margin: 0;
+        font-size: 1.5rem;
+        text-transform: uppercase;
+    }
+
+    .lesson-count {
+        background: #000;
+        color: #fff;
+        padding: 5px 15px;
+        border: 2px solid #000;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+
+    .lesson-list {
+        padding: 0;
+    }
+
+    .lesson-item {
+        padding: 20px;
+        border-bottom: 2px solid #000;
+        background: #f9f9f9;
+        transition: background 0.2s;
+    }
+
+    .lesson-item:last-child {
+        border-bottom: none;
+    }
+
+    .lesson-item:hover {
+        background: #fff;
+    }
+
+    .lesson-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .lesson-title {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin: 0;
+    }
+
+    .lesson-icon {
+        font-size: 1.5rem;
+    }
+
+    .video-container {
+        margin-top: 15px;
+        border: 3px solid #000;
+        background: #000;
+    }
+
+    .video-locked {
+        background: #000;
+        color: #fff;
+        padding: 40px;
+        text-align: center;
+        border: 3px solid #000;
+    }
+
+    .video-locked-icon {
+        font-size: 3rem;
+        margin-bottom: 10px;
+    }
+
+    .video-locked-text {
+        font-weight: bold;
+        font-size: 1.3rem;
+        margin: 0 0 10px 0;
+        text-transform: uppercase;
+    }
+
+    .video-locked-subtext {
+        margin: 0;
+        opacity: 0.8;
+    }
+
+    @media (max-width: 768px) {
+        .course-hero {
+            padding: 20px;
+        }
+
+        .course-meta {
+            flex-direction: column;
+        }
+
+        .lesson-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .enroll-btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+    }
+</style>
+
+<script>
+    function toggleEnrollForm() {
+        const form = document.getElementById('enrollForm');
+        form.classList.toggle('show');
+
+        // Scroll to form if showing
+        if (form.classList.contains('show')) {
+            form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+</script>
+
+<!-- Course Hero Section -->
+<div class="course-hero">
+    <div class="course-hero-content">
+        <h1 style="font-size: 3rem; margin: 0 0 15px 0; text-transform: uppercase;">{{ course.title }}</h1>
+        <p style="font-size: 1.3rem; margin: 0 0 10px 0; font-weight: bold;">{{ course.description }}</p>
+
+        <div class="course-meta">
+            <div class="meta-badge">
+                👨‍🏫 {{ course.teacher.get_full_name|default:course.teacher.username }}
+            </div>
+            <div class="meta-badge">
+                📚 {{ course.modules.count }} Module{{ course.modules.count|pluralize }}
+            </div>
+            <div class="meta-badge">
+                🎥 {% widthratio course.modules.all|length 1 1 %}0+ Lesson{{ course.modules.all|length|pluralize }}
+            </div>
+        </div>
     </div>
+</div>
+
+<!-- Enrollment Section -->
+<div class="enrollment-section">
+    {% if is_enrolled %}
+    <div class="status-badge status-enrolled">
+        ✅ YOU ARE ENROLLED! ENJOY LEARNING.
+    </div>
+    <p style="font-size: 1.1rem;">You have full access to all course content. Happy learning! 🎉</p>
     {% else %}
     {% if enrollment_status == 'pending' %}
-    <div style="background: var(--color-secondary); padding: 10px; border: 2px solid #000; font-weight: bold;">
-        REQUEST PENDING. ADMIN WILL REVIEW IT SOON.
+    <div class="status-badge status-pending">
+        ⏳ REQUEST PENDING
     </div>
+    <p style="font-size: 1.1rem;">Your enrollment request is being reviewed by the admin. Please check back soon!</p>
     {% elif enrollment_status == 'rejected' %}
-    <div style="background: red; color: white; padding: 10px; border: 2px solid #000; font-weight: bold;">
-        YOUR REQUEST WAS REJECTED.
+    <div class="status-badge status-rejected">
+        ❌ REQUEST REJECTED
     </div>
+    <p style="font-size: 1.1rem;">Unfortunately, your enrollment request was not approved. Please contact support for
+        more information.</p>
     {% else %}
-    <div class="card" style="background: var(--color-primary); margin-top: 2rem;">
-        <h2>Request to Join</h2>
+    <div class="enroll-cta">
+        <h2 style="margin-top: 0; font-size: 2rem;">🚀 Ready to Start Learning?</h2>
+        <p style="font-size: 1.1rem; margin-bottom: 25px;">Join this course and unlock all lessons!</p>
+
+        <button onclick="toggleEnrollForm()" class="enroll-btn">
+            📝 REQUEST ENROLLMENT
+        </button>
+    </div>
+
+    <div id="enrollForm" class="enroll-form">
+        <button onclick="toggleEnrollForm()" class="close-form-btn">✕ Close</button>
+        <div style="clear: both;"></div>
+
+        <h3>📝 Enrollment Request Form</h3>
         <form action="{% url 'enroll_course' course.id %}" method="post">
             {% csrf_token %}
-            <label>Full Name</label>
-            <input type="text" name="full_name" required>
 
-            <label>WhatsApp Number</label>
-            <input type="text" name="whatsapp" required>
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" name="full_name" required placeholder="Enter your full name">
+            </div>
 
-            <label>Email</label>
-            <input type="email" name="email" required>
+            <div class="form-group">
+                <label>WhatsApp Number *</label>
+                <input type="text" name="whatsapp" required placeholder="+1234567890">
+            </div>
 
-            <button type="submit" class="btn" style="background: #fff;">SEND REQUEST</button>
+            <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" name="email" required placeholder="your.email@example.com">
+            </div>
+
+            <button type="submit" class="btn"
+                style="background: #fff; width: 100%; margin-top: 10px; font-size: 1.1rem;">
+                SEND REQUEST 🚀
+            </button>
         </form>
     </div>
     {% endif %}
     {% endif %}
 </div>
 
-<h2 style="font-size: 2.5rem; margin-bottom: 1rem;">COURSE CONTENT</h2>
-{% for module in course.modules.all %}
-<div class="card" style="margin-bottom: 1rem;">
-    <h3 style="margin-top: 0; border-bottom: 2px solid #000; padding-bottom: 10px;">{{ module.title }}</h3>
-    {% for lesson in module.lessons.all %}
-    <div style="padding: 10px; background: #f9f9f9; border: 2px solid #000; margin-bottom: 10px;">
-        <h4>{{ lesson.title }}</h4>
+<!-- Curriculum Section -->
+<div class="curriculum-section">
+    <div class="section-header">
+        <h2>📖 COURSE CURRICULUM</h2>
+    </div>
 
-        {% if is_enrolled or user == course.teacher or user.is_staff %}
-        {% if lesson.video_file %}
-        <video controls style="width: 100%; border: 2px solid #000;">
-            <source src="{{ lesson.video_file.url }}" type="video/mp4">
-            Your browser does not support the video tag.
-        </video>
-        {% else %}
-        <p>No video available.</p>
-        {% endif %}
-        {% else %}
-        <div style="background: #000; color: #fff; padding: 20px; text-align: center; border: 2px solid #000;">
-            <p style="font-weight: bold; font-size: 1.2rem; margin: 0;">🔒 VIDEO LOCKED</p>
-            <p style="margin: 10px 0 0 0;">Enroll to watch this lesson</p>
+    {% for module in course.modules.all %}
+    <div class="module-card">
+        <div class="module-header">
+            <h3>{{ forloop.counter }}. {{ module.title }}</h3>
+            <div class="lesson-count">{{ module.lessons.count }} Lesson{{ module.lessons.count|pluralize }}</div>
         </div>
-        {% endif %}
+
+        <div class="lesson-list">
+            {% for lesson in module.lessons.all %}
+            <div class="lesson-item">
+                <div class="lesson-header">
+                    <h4 class="lesson-title">{{ forloop.counter }}. {{ lesson.title }}</h4>
+                    <span class="lesson-icon">
+                        {% if is_enrolled or user == course.teacher or user.is_staff %}
+                        ▶️
+                        {% else %}
+                        🔒
+                        {% endif %}
+                    </span>
+                </div>
+
+                {% if is_enrolled or user == course.teacher or user.is_staff %}
+                {% if lesson.video_file %}
+                <div class="video-container">
+                    <video controls style="width: 100%; display: block;">
+                        <source src="{{ lesson.video_file.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+                {% else %}
+                <p style="color: #666; font-style: italic;">No video available for this lesson.</p>
+                {% endif %}
+                {% else %}
+                <div class="video-locked">
+                    <div class="video-locked-icon">🔒</div>
+                    <p class="video-locked-text">Video Locked</p>
+                    <p class="video-locked-subtext">Enroll in this course to watch this lesson</p>
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="lesson-item">
+                <p style="margin: 0; color: #666;">No lessons available in this module yet.</p>
+            </div>
+            {% endfor %}
+        </div>
     </div>
     {% empty %}
-    <p>No lessons in this module.</p>
+    <div class="card">
+        <p style="margin: 0; text-align: center; font-size: 1.2rem;">📭 No modules have been added to this course yet.
+        </p>
+    </div>
     {% endfor %}
 </div>
-{% empty %}
-<p>No modules added yet.</p>
-{% endfor %}
 
 {% endblock %}
