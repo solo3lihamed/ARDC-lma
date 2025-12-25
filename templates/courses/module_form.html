@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Module - EduFunny{% endblock %}
+
+{% block content %}
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .form-card {
+        background: #fff;
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        padding: 40px;
+    }
+    
+    .form-header {
+        background: var(--color-secondary);
+        border: var(--border-thick);
+        padding: 20px;
+        margin: -40px -40px 30px -40px;
+    }
+</style>
+
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h1 style="margin: 0;">{{ action }} Module</h1>
+            <p style="margin: 5px 0 0 0;">for {{ course.title }}</p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="display: block; font-weight: bold; margin-bottom: 8px;">Module Title *</label>
+                {{ form.title }}
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="display: block; font-weight: bold; margin-bottom: 8px;">Order</label>
+                {{ form.order }}
+                <p style="font-size: 0.85rem; opacity: 0.7; margin-top: 5px;">Display order (0 = first)</p>
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button type="submit" class="btn" style="flex: 1;">💾 Save Module</button>
+                <a href="{% url 'manage_course' course.id %}" class="btn" style="flex: 1; text-align: center; text-decoration: none; background: #ccc;">✕ Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

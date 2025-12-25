@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Module - EduFunny{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="background: #ffcccc; border: var(--border-thick); box-shadow: var(--shadow-hard); padding: 40px; text-align: center;">
+        <h1 style="font-size: 2.5rem; margin: 0 0 20px 0;">⚠️ DELETE MODULE</h1>
+        <p style="font-size: 1.2rem; margin-bottom: 30px;">Are you sure you want to delete <strong>"{{ module.title }}"</strong>?</p>
+        <p style="margin-bottom: 30px; color: #d00;">All lessons in this module will also be deleted!</p>
+        
+        <form method="post" style="display: inline-block; margin-right: 10px;">
+            {% csrf_token %}
+            <button type="submit" class="btn" style="background: #ff4444; color: #fff;">🗑️ Yes, Delete</button>
+        </form>
+        <a href="{% url 'manage_course' course.id %}" class="btn" style="background: #ccc; text-decoration: none;">✕ Cancel</a>
+    </div>
+</div>
+{% endblock %}

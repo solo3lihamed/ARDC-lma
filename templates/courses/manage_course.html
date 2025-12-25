@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage {{ course.title }} - EduFunny{% endblock %}
+
+{% block content %}
+<style>
+    .manage-header {
+        background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-secondary) 100%);
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        padding: 30px;
+        margin-bottom: 30px;
+    }
+
+    .manage-header h1 {
+        margin: 0 0 10px 0;
+        font-size: 2.5rem;
+    }
+
+    .action-bar {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .module-card {
+        background: #fff;
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        margin-bottom: 20px;
+    }
+
+    .module-header {
+        background: var(--color-secondary);
+        padding: 20px;
+        border-bottom: var(--border-thick);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .module-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .module-body {
+        padding: 20px;
+    }
+
+    .lesson-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .lesson-item {
+        padding: 15px;
+        border: 2px solid #000;
+        margin-bottom: 10px;
+        background: #f9f9f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .lesson-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .small-btn {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        border: 2px solid #000;
+        background: #fff;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+        color: #000;
+        display: inline-block;
+    }
+
+    .small-btn:hover {
+        background: var(--color-accent);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        opacity: 0.6;
+    }
+</style>
+
+<div class="manage-header">
+    <h1>📚 {{ course.title }}</h1>
+    <p style="margin: 0; font-size: 1.1rem;">Manage modules and lessons</p>
+</div>
+
+<div class="action-bar">
+    <a href="{% url 'edit_course' course.id %}" class="btn">
+        ✏️ Edit Course
+    </a>
+    <a href="{% url 'create_module' course.id %}" class="btn" style="background: var(--color-secondary);">
+        ➕ Add Module
+    </a>
+    <a href="{% url 'course_detail' course.id %}" class="btn" style="background: var(--color-accent);">
+        👁️ View Course Page
+    </a>
+    <a href="{% url 'teacher_dashboard' %}" class="btn" style="background: #ccc;">
+        ← Back to Dashboard
+    </a>
+</div>
+
+{% if modules %}
+{% for module in modules %}
+<div class="module-card">
+    <div class="module-header">
+        <h3 style="margin: 0; font-size: 1.3rem;">{{ forloop.counter }}. {{ module.title }}</h3>
+        <div class="module-actions">
+            <a href="{% url 'create_lesson' module.id %}" class="small-btn" style="background: var(--color-accent);">
+                ➕ Add Lesson
+            </a>
+            <a href="{% url 'edit_module' module.id %}" class="small-btn">
+                ✏️ Edit
+            </a>
+            <a href="{% url 'delete_module' module.id %}" class="small-btn" style="background: #ffcccc;">
+                🗑️ Delete
+            </a>
+        </div>
+    </div>
+    <div class="module-body">
+        {% if module.lessons.all %}
+        <ul class="lesson-list">
+            {% for lesson in module.lessons.all %}
+            <li class="lesson-item">
+                <div>
+                    <strong>{{ forloop.counter }}. {{ lesson.title }}</strong>
+                    {% if lesson.video_file %}
+                    <span style="margin-left: 10px; opacity: 0.7;">🎥 Video attached</span>
+                    {% endif %}
+                </div>
+                <div class="lesson-actions">
+                    <a href="{% url 'lesson_detail' lesson.id %}" class="small-btn"
+                        style="background: var(--color-primary);">
+                        👁️ View
+                    </a>
+                    <a href="{% url 'edit_lesson' lesson.id %}" class="small-btn">
+                        ✏️ Edit
+                    </a>
+                    <a href="{% url 'delete_lesson' lesson.id %}" class="small-btn" style="background: #ffcccc;">
+                        🗑️ Delete
+                    </a>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state">
+            <p>No lessons in this module yet.</p>
+            <a href="{% url 'create_lesson' module.id %}" class="btn" style="margin-top: 10px;">
+                ➕ Add First Lesson
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state"
+    style="background: #fff; border: var(--border-thick); box-shadow: var(--shadow-hard); padding: 60px;">
+    <h3>No modules yet</h3>
+    <p>Start by creating your first module!</p>
+    <a href="{% url 'create_module' course.id %}" class="btn" style="margin-top: 20px;">
+        ➕ Create First Module
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}
