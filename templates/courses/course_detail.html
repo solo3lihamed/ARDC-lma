@@ -43,7 +43,6 @@
     {% endif %}
 </div>
 
-{% if is_enrolled or user == course.teacher or user.is_staff %}
 <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">COURSE CONTENT</h2>
 {% for module in course.modules.all %}
 <div class="card" style="margin-bottom: 1rem;">
@@ -51,6 +50,8 @@
     {% for lesson in module.lessons.all %}
     <div style="padding: 10px; background: #f9f9f9; border: 2px solid #000; margin-bottom: 10px;">
         <h4>{{ lesson.title }}</h4>
+
+        {% if is_enrolled or user == course.teacher or user.is_staff %}
         {% if lesson.video_file %}
         <video controls style="width: 100%; border: 2px solid #000;">
             <source src="{{ lesson.video_file.url }}" type="video/mp4">
@@ -58,6 +59,12 @@
         </video>
         {% else %}
         <p>No video available.</p>
+        {% endif %}
+        {% else %}
+        <div style="background: #000; color: #fff; padding: 20px; text-align: center; border: 2px solid #000;">
+            <p style="font-weight: bold; font-size: 1.2rem; margin: 0;">🔒 VIDEO LOCKED</p>
+            <p style="margin: 10px 0 0 0;">Enroll to watch this lesson</p>
+        </div>
         {% endif %}
     </div>
     {% empty %}
@@ -67,11 +74,5 @@
 {% empty %}
 <p>No modules added yet.</p>
 {% endfor %}
-{% else %}
-<div style="opacity: 0.5; filter: blur(2px);">
-    <h2>COURSE CONTENT LOCKED</h2>
-    <p>Enroll to view modules and lessons.</p>
-</div>
-{% endif %}
 
 {% endblock %}
