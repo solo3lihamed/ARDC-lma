@@ -452,23 +452,15 @@
                         </span>
                     </div>
 
+                    
                     {% if is_enrolled or user == course.teacher or user.is_staff %}
-                    {% if lesson.video_file %}
-                    <div class="video-container">
-                        <video controls style="width: 100%; display: block;">
-                            <source src="{{ lesson.video_file.url }}" type="video/mp4">
-                            Your browser does not support the video tag.
-                        </video>
-                    </div>
+                        <a href="{% url 'lesson_detail' lesson.id %}" class="btn" style="display: inline-block; margin-top: 10px; text-decoration: none;">
+                            Watch Lesson ▶️
+                        </a>
                     {% else %}
-                    <p style="color: #666; font-style: italic; margin: 0;">No video available.</p>
-                    {% endif %}
-                    {% else %}
-                    <div class="video-locked">
-                        <div class="video-locked-icon">🔒</div>
-                        <p class="video-locked-text">Video Locked</p>
-                        <p class="video-locked-subtext">Enroll to watch this lesson</p>
-                    </div>
+                        <div style="background: #f0f0f0; padding: 15px; border: 2px solid #000; margin-top: 10px; text-align: center;">
+                            <p style="margin: 0; font-weight: bold;">🔒 Enroll to access this lesson</p>
+                        </div>
                     {% endif %}
                 </div>
                 {% empty %}
