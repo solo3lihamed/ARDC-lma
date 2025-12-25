@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,12 +9,19 @@
         :root {
             --color-bg: #fff;
             --color-text: #000;
-            --color-primary: #ff90e8; /* Pink */
-            --color-secondary: #ffc900; /* Yellow */
-            --color-accent: #00f0ff; /* Cyan */
+            --color-primary: #ff90e8;
+            /* Pink */
+            --color-secondary: #ffc900;
+            /* Yellow */
+            --color-accent: #00f0ff;
+            /* Cyan */
             --border-thick: 4px solid #000;
             --shadow-hard: 6px 6px 0px #000;
             --font-main: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
@@ -30,13 +38,23 @@
             padding: 20px;
         }
 
+        /* Modern Navbar */
         .navbar {
+            background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-primary) 100%);
+            border-bottom: var(--border-thick);
+            box-shadow: 0 4px 0 #000;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 20px;
-            border-bottom: var(--border-thick);
-            background-color: var(--color-secondary);
+            padding: 15px 20px;
         }
 
         .logo {
@@ -45,25 +63,70 @@
             text-decoration: none;
             color: #000;
             text-transform: uppercase;
+            text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+            transition: all 0.2s;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: #000;
+            color: #fff;
+            border: 3px solid #000;
+            padding: 10px 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
         }
 
         .nav-links a {
-            margin-left: 20px;
             text-decoration: none;
             color: #000;
             font-weight: bold;
-            font-size: 1.2rem;
-            border: 2px solid #000;
-            padding: 10px 15px;
+            font-size: 1rem;
+            border: 3px solid #000;
+            padding: 10px 18px;
             background: #fff;
-            box-shadow: 4px 4px 0 #000;
+            box-shadow: 3px 3px 0 #000;
             transition: all 0.2s;
+            white-space: nowrap;
         }
 
         .nav-links a:hover {
             transform: translate(-2px, -2px);
-            box-shadow: 6px 6px 0 #000;
+            box-shadow: 5px 5px 0 #000;
             background: var(--color-accent);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: #000;
+            color: #fff;
+            border: 3px solid #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
         }
 
         .btn {
@@ -98,18 +161,22 @@
             background: #fff;
             transition: all 0.2s;
         }
-        
+
         .card:hover {
             transform: translate(-3px, -3px);
             box-shadow: 9px 9px 0 #000;
         }
 
-        h1, h2, h3 {
+        h1,
+        h2,
+        h3 {
             text-transform: uppercase;
             letter-spacing: -1px;
         }
-        
-        input, select, textarea {
+
+        input,
+        select,
+        textarea {
             border: 3px solid #000;
             padding: 10px;
             width: 100%;
@@ -118,42 +185,141 @@
             box-sizing: border-box;
             background: #f0f0f0;
         }
-        
-        input:focus, textarea:focus {
+
+        input:focus,
+        textarea:focus {
             background: #fff;
             outline: none;
             box-shadow: 4px 4px 0 #000;
         }
 
+        /* Messages */
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 15px 20px;
+            border: var(--border-thick);
+            box-shadow: 4px 4px 0 #000;
+            margin-bottom: 15px;
+            font-weight: bold;
+            background: var(--color-accent);
+        }
+
         /* Utility classes */
-        .mt-4 { margin-top: 2rem; }
-        .mb-4 { margin-bottom: 2rem; }
-        .flex { display: flex; gap: 20px; flex-wrap: wrap; }
+        .mt-4 {
+            margin-top: 2rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 2rem;
+        }
+
+        .flex {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--color-secondary);
+                flex-direction: column;
+                padding: 20px;
+                border-bottom: var(--border-thick);
+                box-shadow: 0 4px 0 #000;
+                display: none;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links a {
+                width: 100%;
+                text-align: center;
+            }
+
+            .user-menu {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .user-avatar {
+                margin: 0 auto;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
     </style>
 </head>
+
 <body>
     <nav class="navbar">
-        <a href="/" class="logo">EduFunny</a>
-        <div class="nav-links">
-            <a href="{% url 'course_list' %}">Courses</a>
-            {% if user.is_authenticated %}
-                <a href="{% url 'dashboard' %}">Dashboard</a>
-                <a href="{% url 'logout' %}">Logout</a>
-            {% else %}
-                <a href="{% url 'login' %}">Login</a>
-                <a href="{% url 'register' %}">Register</a>
-            {% endif %}
+        <div class="navbar-container">
+            <a href="/" class="logo">🎓 EduFunny</a>
+
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+
+            <div class="nav-links" id="navLinks">
+                <a href="{% url 'course_list' %}">📚 Courses</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">📊 Dashboard</a>
+                <div class="user-menu">
+                    <div class="user-avatar" title="{{ user.username }}">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+                    <a href="{% url 'logout' %}" style="background: #000; color: #fff;">🚪 Logout</a>
+                </div>
+                {% else %}
+                <a href="{% url 'login' %}">🔑 Login</a>
+                <a href="{% url 'register' %}" style="background: var(--color-accent);">✨ Register</a>
+                {% endif %}
+            </div>
         </div>
     </nav>
 
     <div class="container mt-4">
         {% if messages %}
+        <div class="messages">
             {% for message in messages %}
-                <div class="card" style="background: var(--color-accent);">{{ message }}</div>
+            <div class="message">{{ message }}</div>
             {% endfor %}
+        </div>
         {% endif %}
 
         {% block content %}{% endblock %}
     </div>
+
+    <script>
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('active');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function (event) {
+            const navbar = document.querySelector('.navbar');
+            const navLinks = document.getElementById('navLinks');
+            const menuBtn = document.querySelector('.mobile-menu-btn');
+
+            if (!navbar.contains(event.target) && navLinks.classList.contains('active')) {
+                navLinks.classList.remove('active');
+            }
+        });
+    </script>
 </body>
+
 </html>
