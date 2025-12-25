@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - EduFunny{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto;">
+    <div class="card" style="background: var(--color-secondary); border: 4px solid #000; box-shadow: 8px 8px 0 #000;">
+        <h1 style="text-align: center; font-size: 3rem; margin-bottom: 2rem;">JOIN US</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn" style="width: 100%; margin-top: 1rem; background: #fff;">Create
+                Account</button>
+        </form>
+        <p style="text-align: center; margin-top: 1rem;">
+            Already have an account? <a href="{% url 'login' %}" style="color: #000; font-weight: bold;">Login here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
