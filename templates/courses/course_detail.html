@@ -59,6 +59,27 @@
         margin-bottom: 20px;
     }
 
+    .price-tag {
+        background: var(--color-accent);
+        border: 3px solid #000;
+        padding: 20px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .price-amount {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin: 0;
+        text-transform: uppercase;
+    }
+
+    .price-label {
+        font-size: 0.9rem;
+        opacity: 0.8;
+        margin-top: 5px;
+    }
+
     .info-item {
         display: flex;
         align-items: center;
@@ -207,33 +228,47 @@
         text-transform: uppercase;
     }
 
-    .module-card {
+    /* Accordion Styles */
+    .accordion-item {
         background: #fff;
         border: var(--border-thick);
         box-shadow: 6px 6px 0 #000;
-        margin-bottom: 20px;
+        margin-bottom: 15px;
         overflow: hidden;
         transition: all 0.2s;
     }
 
-    .module-card:hover {
+    .accordion-item:hover {
         transform: translate(-2px, -2px);
         box-shadow: 8px 8px 0 #000;
     }
 
-    .module-header {
+    .accordion-header {
         background: var(--color-secondary);
-        padding: 18px;
+        padding: 20px;
         border-bottom: var(--border-thick);
+        cursor: pointer;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        user-select: none;
     }
 
-    .module-header h3 {
+    .accordion-header:hover {
+        background: #ffd700;
+    }
+
+    .accordion-title {
         margin: 0;
         font-size: 1.3rem;
         text-transform: uppercase;
+        font-weight: bold;
+    }
+
+    .accordion-meta {
+        display: flex;
+        align-items: center;
+        gap: 15px;
     }
 
     .lesson-count {
@@ -243,6 +278,26 @@
         border: 2px solid #000;
         font-weight: bold;
         font-size: 0.85rem;
+    }
+
+    .accordion-icon {
+        font-size: 1.5rem;
+        transition: transform 0.3s;
+    }
+
+    .accordion-icon.open {
+        transform: rotate(180deg);
+    }
+
+    .accordion-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease-out;
+    }
+
+    .accordion-content.open {
+        max-height: 5000px;
+        transition: max-height 0.6s ease-in;
     }
 
     .lesson-item {
@@ -329,6 +384,11 @@
             align-items: flex-start;
             gap: 8px;
         }
+
+        .accordion-meta {
+            flex-direction: column;
+            gap: 8px;
+        }
     }
 </style>
 
@@ -340,6 +400,14 @@
         if (form.classList.contains('show')) {
             form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
+    }
+
+    function toggleAccordion(moduleId) {
+        const content = document.getElementById('module-content-' + moduleId);
+        const icon = document.getElementById('module-icon-' + moduleId);
+
+        content.classList.toggle('open');
+        icon.classList.toggle('open');
     }
 </script>
 
@@ -360,13 +428,17 @@
         </div>
 
         {% for module in course.modules.all %}
-        <div class="module-card">
-            <div class="module-header">
-                <h3>{{ forloop.counter }}. {{ module.title }}</h3>
-                <div class="lesson-count">{{ module.lessons.count }} Lesson{{ module.lessons.count|pluralize }}</div>
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion({{ module.id }})">
+                <h3 class="accordion-title">{{ forloop.counter }}. {{ module.title }}</h3>
+                <div class="accordion-meta">
+                    <div class="lesson-count">{{ module.lessons.count }} Lesson{{ module.lessons.count|pluralize }}
+                    </div>
+                    <span class="accordion-icon" id="module-icon-{{ module.id }}">▼</span>
+                </div>
             </div>
 
-            <div class="lesson-list">
+            <div class="accordion-content" id="module-content-{{ module.id }}">
                 {% for lesson in module.lessons.all %}
                 <div class="lesson-item">
                     <div class="lesson-header">
@@ -415,6 +487,24 @@
 
     <!-- Sidebar (Right) -->
     <div class="sidebar">
+        <!-- Price Tag -->
+        <div class="price-tag">
+            <p class="price-amount">
+                {% if course.price == 0 %}
+                FREE
+                {% else %}
+                ${{ course.price }}
+                {% endif %}
+            </p>
+            <p class="price-label">
+                {% if course.price == 0 %}
+                100% Free Course
+                {% else %}
+                One-time payment
+                {% endif %}
+            </p>
+        </div>
+
         <!-- Course Info Card -->
         <div class="course-info-card">
             <h3 style="margin-top: 0; margin-bottom: 15px; font-size: 1.4rem;">📊 COURSE INFO</h3>

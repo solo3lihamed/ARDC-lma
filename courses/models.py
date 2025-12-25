@@ -5,6 +5,7 @@ class Course(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
     cover_image = models.ImageField(upload_to='course_covers/', blank=True, null=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Course price (0 for free)")
     created_at = models.DateTimeField(auto_now_add=True)
     teacher = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='courses')
 
